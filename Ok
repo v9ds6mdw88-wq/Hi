@@ -1,0 +1,93 @@
+-- Advanced User Changer | emsscripts | Works in Delta!
+-- Visual simulation panel (Adopt Me style) with advanced features
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local RunService = game:GetService("RunService")
+
+local mockPets = { "Mega Neon Bat Dragon", "Mega Neon Frost Dragon", "Mega Neon Shadow Dragon", "Golden Unicorn", "Diamond Griffin" }
+local addedPets = {}
+local tradeLog = {}
+
+-- UI Base
+local gui = Instance.new("ScreenGui")
+gui.Name = "emsscripts_adv_userchanger"
+gui.Parent = game:GetService("CoreGui")
+
+local panel = Instance.new("Frame", gui)
+panel.Size = UDim2.new(0, 370, 0, 560)
+panel.Position = UDim2.new(0.1,0,0.1,0)
+panel.BackgroundColor3 = Color3.fromRGB(38,38,40)
+panel.BorderSizePixel = 0
+panel.Active = true
+panel.Draggable = true
+
+-- Watermark
+local watermark = Instance.new("TextLabel", panel)
+watermark.Text = "emsscripts"
+watermark.Size = UDim2.new(1,0,0,30)
+watermark.Position = UDim2.new(0,0,0,0)
+watermark.BackgroundTransparency = 1
+watermark.TextColor3 = Color3.fromRGB(65,255,130)
+watermark.Font = Enum.Font.SciFi
+watermark.TextSize = 24
+
+-- Advance Rainbow border
+local borders = {}
+local function rainbowBorders()
+    for _,b in ipairs(borders) do b:Destroy() end
+    borders = {}
+    -- Top/Bottom/Left/Right
+    local function makeEdge(size, pos)
+        local f = Instance.new("Frame", panel)
+        f.Size = size
+        f.Position = pos
+        f.BackgroundColor3 = Color3.new(1,0,0)
+        f.BorderSizePixel = 0
+        table.insert(borders, f)
+        return f
+    end
+    makeEdge(UDim2.new(1,0,0,4),UDim2.new(0,0,0,0))
+    makeEdge(UDim2.new(1,0,0,4),UDim2.new(0,0,1,-4))
+    makeEdge(UDim2.new(0,4,1,0),UDim2.new(0,0,0,0))
+    makeEdge(UDim2.new(0,4,1,0),UDim2.new(1,-4,0,0))
+end
+rainbowBorders()
+RunService.RenderStepped:Connect(function()
+    local base = tick()%6/6
+    for i,b in ipairs(borders) do b.BackgroundColor3 = Color3.fromHSV((base + i*0.2)%1,1,1) end
+end)
+
+-- Trade log display
+local logLabel = Instance.new("TextLabel", panel)
+logLabel.Size = UDim2.new(1,0,0,30)
+logLabel.Position = UDim2.new(0,0,0.94,0)
+logLabel.BackgroundTransparency = 1
+logLabel.TextColor3 = Color3.fromRGB(255,254,132)
+logLabel.Font = Enum.Font.GothamBold
+logLabel.TextSize = 17
+logLabel.Text = "Recent Mock Trades will show here."
+
+local function updateTradeLogDisplay()
+    if #tradeLog == 0 then logLabel.Text = "No mock trades yet."
+    else
+        local last = tradeLog[#tradeLog]
+        logLabel.Text = ("[%s] %s for: %s"):format(last[1], last[2], table.concat(last[3],", "))
+    end
+end
+
+-- Mock trade popup
+local currentTradeWindow
+local function openTradeWindow(selectedPlayer)
+    if currentTradeWindow then currentTradeWindow:Destroy() end
+    currentTradeWindow = Instance.new("Frame", panel)
+    currentTradeWindow.Size = UDim2.new(0.87,0,0.3,0)
+    currentTradeWindow.Position = UDim2.new(0.065,0,0.63,0)
+    currentTradeWindow.BackgroundColor3 = Color3.fromRGB(44,83,54)
+    currentTradeWindow.BorderSizePixel = 1
+    currentTradeWindow.BorderColor3 = Color3.fromRGB(100,200,80)
+
+    local ttitle = Instance.new("TextLabel", currentTradeWindow)
+    ttitle.Text = "Mock Trade With: " .. (selectedPlayer and selectedPlayer.Name or "None")
+    ttitle.Size =_
+
